@@ -1,5 +1,6 @@
 package mth.services;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -32,7 +33,7 @@ public class UsersService {
 			}
 			else
 			{
-				U.setRole(1);		//Setting default role to the new user
+				// Role comes from frontend: 1 = Student, 2 = Staff
 				U.setStatus(1);		//Make the status of the user as active
 				
 				UR.save(U);			//Insert into the database table (users)
@@ -84,6 +85,9 @@ public class UsersService {
 	        List<Object> menuList = UR.getMenus(Long.valueOf(U.getRole()));
 			
 	        response.put("code", 200);
+	        response.put("id", U.getId());
+	        response.put("email", U.getEmail());
+	        response.put("role", U.getRole());
 	        response.put("fullname", U.getFullname());
 	        response.put("menulist", menuList);
 		}catch(Exception e)
@@ -92,5 +96,21 @@ public class UsersService {
 			response.put("message", e.getMessage());
 		}
 		return response;
+	}
+	
+	public Object getUsers()
+	{
+		List<Map<String, Object>> users = new ArrayList<>();
+		for(Users U : UR.findAll())
+		{
+			Map<String, Object> user = new HashMap<>();
+			user.put("id", U.getId());
+			user.put("fullname", U.getFullname());
+			user.put("email", U.getEmail());
+			user.put("role", U.getRole());
+			user.put("status", U.getStatus());
+			users.add(user);
+		}
+		return users;
 	}
 }
